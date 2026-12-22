@@ -3,7 +3,7 @@
 // Cosa fa l'estensione:
 //  1. genera il foglio di stile della shell da theme/shell.css.in e lo carica
 //     sopra il tema di sistema (Yaru), rigenerandolo quando cambiano le impostazioni;
-//  2. scrive ~/.config/gtk-{3,4}.0/nulla.css per le app (importato da gtk.css);
+//  2. scrive ~/.config/gtk-4.0/nulla.css per le app (importato da gtk.css);
 //  3. aggiunge lo slider "Trasparenza" nelle impostazioni rapide;
 //  4. allinea i raggi della sfocatura di Blur my Shell a quelli del tema;
 //  5. applica (o toglie) il tema a VS Code e Chrome, tramite apps.py;
@@ -20,19 +20,21 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {QuickSlider} from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
-import {blurRadii, computeTokens, render} from './tokens.js';
+import {blurRadii, computeTokens, readablePanelAlpha, render} from './tokens.js';
 import {ensureDir, readText, writeGtkFiles, writeText, writeVscodeTheme} from './files.js';
 import {IconToggles} from './quickToggles.js';
 import {ToggleEditor} from './toggleEditor.js';
 import {PanelLayout} from './panelLayout.js';
 import {DesktopClock} from './desktopClock.js';
 import {LockScreen} from './lockScreen.js';
+import {Wallpaper} from './wallpaper.js';
 import {checkGdmTheme} from './gdmCheck.js';
 
 const STYLE_CLASS = 'nulla';
 const BLUR_UUID = 'blur-my-shell@aunetx';
 const BLUR_POPUP_SCHEMA = 'org.gnome.shell.extensions.blur-my-shell.popup';
 const QS_COLUMNS = 2;
+const BAR_ZONES = 16;            // zone in cui si misura lo sfondo dietro la barra
 const QS_WAIT_MS = 200;          // attesa delle impostazioni rapide all'avvio…
 const QS_MAX_WAITS = 50;         // …per al massimo 10 secondi
 
@@ -124,6 +126,7 @@ export default class NullaExtension extends Extension {
             'changed::radius', () => this._onSettingsChanged(),
             'changed::panel-height', () => this._onSettingsChanged(),
             'changed::clock-size', () => this._onSettingsChanged(),
+            'changed::panel-contrast', () => this._debounce('shell', SHELL_DEBOUNCE_MS, () => this._rebuildShell()),
             'changed::apply-gtk', () => this._debounce('gtk', FILES_DEBOUNCE_MS, () => this._writeGtk()),
             'changed::app-transparency', () => this._debounce('gtk', FILES_DEBOUNCE_MS, () => this._writeGtk()),
             'changed::app-transparency-enabled', () => this._debounce('gtk', FILES_DEBOUNCE_MS, () => this._writeGtk()),
@@ -137,6 +140,15 @@ export default class NullaExtension extends Extension {
             'changed::clock-widget', () => this._syncFeature('clock-widget'),
             'changed::lock-screen', () => this._syncFeature('lock-screen'),
             this);
+
+        this._wallpaper = new Wallpaper();
+        this._wallpaper.watch(() => this._debounce('shell', SHELL_DEBOUNCE_MS, () => this._rebuildShell()));
+        // Col risparmio energetico Blur my Shell può spegnere la sfocatura (che scurisce).
+        this._powerProfile = Gio.PowerProfileMonitor.dup_default();
+        this._powerProfile.connectObject('notify::power-saver-enabled',
+            () => this._debounce('shell', SHELL_DEBOUNCE_MS, () => this._rebuildShell()), this);
+        Main.layoutManager.connectObject('monitors-changed',
+            () => this._debounce('shell', SHELL_DEBOUNCE_MS, () => this._rebuildShell()), this);
 
         this._rebuildShell();
         this._writeGtk();
@@ -162,7 +174,7 @@ export default class NullaExtension extends Extension {
             'icon-toggles': () => new IconToggles(),
             'toggle-editor': () => new ToggleEditor(this._settings),
             'panel-apps': () => new PanelLayout(this.dir, this._settings),
-            'clock-widget': () => new DesktopClock(this._settings),
+            'clock-widget': () => new DesktopClock(this._settings, this._wallpaper),
             'lock-screen': () => new LockScreen(this._settings),
         };
         this._features = new Map();
@@ -189,6 +201,11 @@ export default class NullaExtension extends Extension {
             }
         }
         this._features = null;
+        Main.layoutManager.disconnectObject(this);
+        this._powerProfile.disconnectObject(this);
+        this._powerProfile = null;
+        this._wallpaper.destroy();
+        this._wallpaper = null;
 
         Main.sessionMode.disconnectObject(this);
         this._removeSlider();
@@ -268,6 +285,8 @@ export default class NullaExtension extends Extension {
             auth: readText(themeDir.get_child('auth.css.in')),
         };
         const tokens = this._tokens();
+        if (this._settings.get_boolean('panel-contrast'))
+            tokens.a_panel = readablePanelAlpha(tokens, this._barBackdrops(tokens));
         // Shell + stili di blocco/accesso (condivisi con GDM, qui con scope .nulla)
         const css = render(this._templates.shell, tokens) + '\n' +
             render(this._templates.auth, {...tokens, scope: '.nulla'});
@@ -288,6 +307,46 @@ export default class NullaExtension extends Extension {
         }
     }
 
+    /**
+     * Luminosità 0..1 dello sfondo dietro la barra, zona per zona. Le finestre non
+     * contano: iniziano sotto la barra. Vuoto se lo sfondo non è ancora caricato.
+     */
+    _barBackdrops(tokens) {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor)
+            return [];
+        const width = monitor.width / BAR_ZONES;
+        const brightness = this._barBlurBrightness();
+        return Array.from({length: BAR_ZONES}, (_v, i) =>
+            this._wallpaper.luminance(monitor.x + i * width, monitor.y, width, tokens.panel_h + 12))
+            .filter(value => value !== null)
+            .map(value => Math.min(1, value * brightness));
+    }
+
+    /** Quanto Blur my Shell scurisce lo sfondo dietro la barra (1 = per niente). */
+    _barBlurBrightness() {
+        try {
+            const blur = Main.extensionManager.lookup(BLUR_UUID);
+            if (!blur?.stateObj)
+                return 1;
+            const source = Gio.SettingsSchemaSource.new_from_directory(
+                blur.dir.get_child('schemas').get_path(), Gio.SettingsSchemaSource.get_default(), false);
+            const open = id => new Gio.Settings({settings_schema: source.lookup(id, true)});
+            const root = BLUR_POPUP_SCHEMA.replace(/\.popup$/, '');
+            const main = open(root);
+            const panel = open(`${root}.panel`);
+            if (!panel.get_boolean('blur') ||
+                (this._powerProfile.power_saver_enabled && main.get_boolean('power-saver')))
+                return 1;
+            const pipeline = main.get_value('pipelines').recursiveUnpack()[panel.get_string('pipeline')];
+            return pipeline.effects
+                .map(effect => effect.params?.brightness ?? 1)
+                .reduce((product, value) => product * value, 1);
+        } catch {
+            return 1; // versione di Blur my Shell con altre impostazioni: caso più prudente
+        }
+    }
+
     _cleanCache() {
         const enumerator = this._cacheDir.enumerate_children('standard::name',
             Gio.FileQueryInfoFlags.NONE, null);
@@ -301,7 +360,7 @@ export default class NullaExtension extends Extension {
     // ───────────── App GTK ─────────────
 
     _writeGtk() {
-        writeGtkFiles(this.dir, dark => this._tokens(dark), this._dark,
+        writeGtkFiles(this.dir, dark => this._tokens(dark),
             this._settings.get_boolean('apply-gtk'));
     }
 

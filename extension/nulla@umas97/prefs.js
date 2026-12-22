@@ -202,6 +202,8 @@ export default class NullaPreferences extends ExtensionPreferences {
         const panel = new Adw.PreferencesGroup({title: _('Top bar')});
         panel.add(spinRow(settings, 'panel-height', _('Height'),
             _('In pixels; the pill and the icons adapt'), 24, 56));
+        panel.add(switchRow(settings, 'panel-contrast', _('Keep the bar readable'),
+            _('Less transparent when the wallpaper would hide the text')));
         panel.add(switchRow(settings, 'panel-apps', _('Apps in the bar'),
             _('Favorite and open apps in the middle; date and time become a bell')));
         panel.add(barClockRow(settings));
@@ -209,7 +211,7 @@ export default class NullaPreferences extends ExtensionPreferences {
 
         const quick = new Adw.PreferencesGroup({title: _('Quick Settings')});
         quick.add(switchRow(settings, 'icon-toggles', _('Round icon toggles'),
-            _('Control Center style; right click for the submenu (e.g. Wi-Fi networks)')));
+            _('Control Center style; right click or long press for the submenu (e.g. Wi-Fi networks)')));
         quick.add(switchRow(settings, 'show-slider', _('Transparency slider'),
             _('Below the brightness slider')));
         quick.add(switchRow(settings, 'toggle-editor', _('Toggle editing'),
@@ -251,9 +253,9 @@ export default class NullaPreferences extends ExtensionPreferences {
         behaviour.add(switchRow(settings, 'apply-gtk', _('Apply to GTK apps'),
             _('Apps that are already open must be reopened to see changes')));
         behaviour.add(switchRow(settings, 'apply-vscode', 'VS Code',
-            _('Theme with the system accent and Nulla window buttons; visible after reopening')));
+            _('Theme with the system accent; visible after reopening')));
         behaviour.add(switchRow(settings, 'apply-chrome', 'Chrome',
-            _('GTK theme with Nulla window buttons; applied while Chrome is closed')));
+            _('GTK theme; applied while Chrome is closed')));
         behaviour.add(switchRow(settings, 'sync-blur', _('Match Blur my Shell'),
             _('Use the same corner radii for the blur')));
         page.add(behaviour);

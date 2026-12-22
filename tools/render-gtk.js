@@ -1,4 +1,4 @@
-// Genera ~/.config/gtk-{3,4}.0/nulla.css fuori da GNOME Shell.
+// Genera ~/.config/gtk-4.0/nulla.css fuori da GNOME Shell.
 // Uso: gjs -m tools/render-gtk.js <cartella-estensione-installata>
 //
 // Legge le impostazioni da gsettings (schema dell'estensione), come
@@ -25,12 +25,11 @@ const settings = new Gio.Settings({
 });
 
 const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-const dark = iface.get_string('color-scheme') === 'prefer-dark';
 const appTransparency = settings.get_boolean('app-transparency-enabled')
     ? settings.get_int('app-transparency') : 0;
 const tokensFor = variant => computeTokens(settings.get_int('transparency'), settings.get_int('radius'),
     settings.get_int('panel-height'), appTransparency, settings.get_int('clock-size'), variant);
-writeGtkFiles(extDir, tokensFor, dark, settings.get_boolean('apply-gtk'));
+writeGtkFiles(extDir, tokensFor, settings.get_boolean('apply-gtk'));
 
 if (settings.get_boolean('apply-vscode')) {
     const accent = GNOME_ACCENTS[iface.get_string('accent-color')] ?? GNOME_ACCENTS.blue;

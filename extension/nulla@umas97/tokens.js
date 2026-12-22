@@ -8,6 +8,7 @@
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const DEFAULT_PANEL_HEIGHT = 34;
+const MIN_CONTRAST = 4.5;  // testo normale secondo le WCAG
 
 // Colori delle due varianti. Nei modelli: {{nome}} → "r, g, b" (da usare in
 // rgba({{nome}}, alfa)) e {{nome:alfa}} → rgba(r, g, b, alfa·k), dove k è il
@@ -27,7 +28,6 @@ const PALETTES = {
         popover: ['30, 30, 34'],
         overview: ['18, 18, 21'],
         slider_handle: ['242, 242, 242'],
-        button_idle: ['255, 255, 255', 1],  // pulsanti finestra con la finestra non attiva
     },
     light: {
         text: ['20, 20, 24', 1],
@@ -42,7 +42,6 @@ const PALETTES = {
         popover: ['255, 255, 255'],
         overview: ['236, 236, 240'],
         slider_handle: ['255, 255, 255'],
-        button_idle: ['0, 0, 0', 0.9],
     },
 };
 
@@ -127,6 +126,36 @@ export function render(template, tokens) {
         const a = Math.min(1, Number(alpha) * (tokens[`${key}_k`] ?? 1));
         return `rgba(${tokens[key]}, ${Number(a.toFixed(3))})`;
     });
+}
+
+/**
+ * Opacità minima della barra perché il testo si legga su tutti gli sfondi indicati.
+ *
+ * @param {Record<string, string|number>} tokens valori di computeTokens()
+ * @param {number[]} backdrops luminosità 0..1 dietro la barra, zona per zona
+ * @returns {string} opacità, mai minore di quella scelta dall'utente
+ */
+export function readablePanelAlpha(tokens, backdrops) {
+    const luminance = rgb => {
+        const [r, g, b] = rgb.map(v => {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const mix = (over, under, k) => over.map((v, i) => v * k + under[i] * (1 - k));
+    const [bar, text] = ['panel_bg', 'text'].map(k => tokens[k].split(',').map(Number));
+
+    const readable = alpha => backdrops.every(value => {
+        const surface = mix(bar, Array(3).fill(value * 255), alpha);
+        const [a, b] = [luminance(mix(text, surface, 0.92)), luminance(surface)];
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= MIN_CONTRAST;
+    });
+
+    let alpha = Number(tokens.a_panel);
+    while (alpha < 1 && !readable(alpha))
+        alpha = Math.min(1, alpha + 0.02);
+    return alpha.toFixed(3);
 }
 
 /** Raggi della sfocatura di Blur my Shell allineati al tema. */

@@ -6,9 +6,6 @@ import Gio from 'gi://Gio';
 
 import {render} from './tokens.js';
 
-const GTK_TARGETS = [['gtk-4.0', 'gtk4.css.in'], ['gtk-3.0', 'gtk3.css.in']];
-const GTK_ASSETS = ['close.svg', 'minimize.svg', 'maximize.svg'];
-
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
@@ -31,82 +28,31 @@ export function ensureDir(dir) {
     }
 }
 
-/** Simboli dei pulsanti come data: URI, incorporati nel CSS. */
-function inlineAssets(themeDir) {
-    const map = new Map();
-    for (const name of GTK_ASSETS) {
-        const [, bytes] = themeDir.get_child('assets').get_child(name).load_contents(null);
-        map.set(`nulla-assets/${name}`, `data:image/svg+xml;base64,${GLib.base64_encode(bytes)}`);
-    }
-    return css => css.replace(/url\("(nulla-assets\/[^"]+)"\)/g,
-        (match, path) => (map.has(path) ? `url("${map.get(path)}")` : match));
-}
-
-/** GTK3 non disegna i data: URI: per lui i simboli restano file accanto a nulla.css. */
-function copyAssets(themeDir, dir) {
-    const assets = dir.get_child('nulla-assets');
-    ensureDir(assets);
-    for (const name of GTK_ASSETS) {
-        themeDir.get_child('assets').get_child(name).copy(assets.get_child(name),
-            Gio.FileCopyFlags.OVERWRITE, null, null);
-    }
-}
-
-/** GTK4 li ha incorporati: toglie la cartella delle versioni precedenti. */
-function removeAssets(dir) {
-    const assets = dir.get_child('nulla-assets');
-    for (const name of GTK_ASSETS) {
-        try {
-            assets.get_child(name).delete(null);
-        } catch {}
-    }
-    try {
-        assets.delete(null);
-    } catch {}
-}
-
 /**
- * Scrive ~/.config/gtk-{3,4}.0/nulla.css, importato da gtk.css (riga aggiunta
- * da install.sh, con percorso assoluto).
+ * Scrive ~/.config/gtk-4.0/nulla.css, importato da gtk.css (riga aggiunta da
+ * install.sh, con percorso assoluto: le app snap vedono gtk.css tramite un
+ * collegamento nella propria home).
  *
- * Le app snap vedono gtk.css tramite un collegamento nella propria home e
- * AppArmor lascia leggere loro solo i *.css di ~/.config/gtk-*: per GTK4 i
- * simboli dei pulsanti sono quindi incorporati nel CSS. GTK3 non disegna i
- * data: URI e usa ancora i file SVG (nelle snap GTK3 manca solo il simbolo).
- *
- * GTK4 riceve entrambe le varianti (la scura dentro @media prefers-color-scheme,
- * così le app seguono il sistema da sole); GTK3 non ha le media query e riceve
- * solo quella attuale.
+ * Il file contiene entrambe le varianti (la scura dentro @media
+ * prefers-color-scheme), così le app seguono il sistema da sole. I pulsanti
+ * finestra e le app GTK3 restano quelli del sistema.
  *
  * @param {Gio.File} extDir cartella dell'estensione
  * @param {(dark: boolean) => object} tokensFor valori di computeTokens() per variante
- * @param {boolean} dark variante attuale del sistema
  * @param {boolean} apply false = scrive un file vuoto (tema disattivato per le app)
  */
-export function writeGtkFiles(extDir, tokensFor, dark, apply) {
-    const themeDir = extDir.get_child('theme');
-    const inline = inlineAssets(themeDir);
+export function writeGtkFiles(extDir, tokensFor, apply) {
+    const dir = Gio.File.new_for_path(
+        GLib.build_filenamev([GLib.get_user_config_dir(), 'gtk-4.0']));
+    ensureDir(dir);
 
-    for (const [version, template] of GTK_TARGETS) {
-        const dir = Gio.File.new_for_path(
-            GLib.build_filenamev([GLib.get_user_config_dir(), version]));
-        ensureDir(dir);
-        const gtk4 = version === 'gtk-4.0';
-        if (gtk4)
-            removeAssets(dir);
-        else
-            copyAssets(themeDir, dir);
-
-        const source = readText(themeDir.get_child(template));
-        let css = '/* Nulla: tema disattivato per le app (impostazione apply-gtk) */\n';
-        if (apply && gtk4) {
-            css = `${render(source, tokensFor(false))}\n` +
-                `@media (prefers-color-scheme: dark) {\n${render(source, tokensFor(true))}\n}\n`;
-        } else if (apply) {
-            css = render(source, tokensFor(dark));
-        }
-        writeText(dir.get_child('nulla.css'), gtk4 ? inline(css) : css);
+    let css = '/* Nulla: tema disattivato per le app (impostazione apply-gtk) */\n';
+    if (apply) {
+        const source = readText(extDir.get_child('theme').get_child('gtk4.css.in'));
+        css = `${render(source, tokensFor(false))}\n` +
+            `@media (prefers-color-scheme: dark) {\n${render(source, tokensFor(true))}\n}\n`;
     }
+    writeText(dir.get_child('nulla.css'), css);
 }
 
 // ───────────── VS Code ─────────────

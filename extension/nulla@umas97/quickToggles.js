@@ -1,6 +1,6 @@
 // Nulla — impostazioni rapide stile Control Center: toggle a cerchio con la
-// sola icona, griglia a 4 colonne. Il clic destro apre il sottomenu (es. reti
-// Wi-Fi), visto che la freccia laterale sparisce.
+// sola icona, griglia a 4 colonne. Il clic destro o la pressione prolungata
+// aprono il sottomenu (es. reti Wi-Fi), visto che la freccia laterale sparisce.
 //
 // Tutto ciò che viene toccato è registrato e ripristinato in disable().
 
@@ -121,7 +121,7 @@ export class IconToggles {
         const undo = this._iconOnly(contents);
         item.add_style_class_name(STYLE_CLASS);
 
-        // Via la freccia: il sottomenu si apre con il clic destro.
+        // Via la freccia: il sottomenu si apre con il clic destro o tenendo premuto.
         item._box.remove_child(separator);
         item._box.remove_child(menuButton);
         contents.connectObject('button-press-event', (actor, event) => {
@@ -130,9 +130,19 @@ export class IconToggles {
             item.menu.open();
             return Clutter.EVENT_STOP;
         }, this);
+        // Assente nelle versioni di GNOME più vecchie: lì resta il clic destro.
+        const longPress = Clutter.LongPressGesture ? new Clutter.LongPressGesture() : null;
+        if (longPress) {
+            longPress.connect('may-recognize', () =>
+                item.menuEnabled && !this._grid.has_style_class_name('nulla-qs-editing'));
+            longPress.connect('recognize', () => item.menu.open());
+            contents.add_action(longPress);
+        }
 
         return () => {
             contents.disconnectObject(this);
+            if (longPress)
+                contents.remove_action(longPress);
             item._box.add_child(separator);
             item._box.add_child(menuButton);
             item.remove_style_class_name(STYLE_CLASS);

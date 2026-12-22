@@ -5,8 +5,8 @@
 #
 # Cosa modifica (con backup delle impostazioni originali al primo avvio):
 #   • estensione in ~/.local/share/gnome-shell/extensions/nulla@umas97
-#   • ~/.config/gtk-{3,4}.0/gtk.css  → aggiunge @import url("file://…/nulla.css");
-#   • pulsanti a destra (minimizza · massimizza · chiudi); chiaro/scuro non si tocca
+#   • ~/.config/gtk-4.0/gtk.css  → aggiunge @import url("file://…/nulla.css");
+#   • pulsanti finestra e chiaro/scuro: non si toccano
 #   • Blur my Shell: sfocatura senza tinta propria (la tinta la mette Nulla)
 #   • Dash to Dock: trasparenza gestita dal tema
 #
@@ -19,10 +19,6 @@ source "$REPO/tools/common.sh"
 SRC="$REPO/extension/$UUID"
 DEST="$DATA_HOME/gnome-shell/extensions/$UUID"
 BACKUP="$DATA_HOME/nulla/backup-originale"
-# Percorso assoluto: le app snap vedono gtk.css come collegamento nella propria
-# home, dove un percorso relativo non porterebbe a nulla.css.
-import_line() { printf '@import url("file://%s/%s/nulla.css");' "$CONFIG_HOME" "$1"; }
-OLD_IMPORT_LINE='@import url("nulla.css");'  # versioni precedenti
 
 for cmd in gsettings dconf glib-compile-schemas gjs python3; do
     command -v "$cmd" >/dev/null || { warn "Missing command: %s" "$cmd"; exit 1; }
@@ -57,7 +53,6 @@ if [[ ! -d "$BACKUP" ]]; then
         dconf dump "$dir" > "$BACKUP.tmp/$(basename "$dir").dconf"
     done
     # Valore così come lo dà dconf (vuoto = predefinito di GNOME)
-    dconf read /org/gnome/desktop/wm/preferences/button-layout > "$BACKUP.tmp/button-layout"
     dconf read /org/gnome/shell/disable-user-extensions > "$BACKUP.tmp/disable-user-extensions"
     mv "$BACKUP.tmp" "$BACKUP"
 else
@@ -75,8 +70,8 @@ python3 -I "$REPO/tools/i18n.py" compile "$DEST/locale"
 
 # ───────────── 3. App GTK ─────────────
 
-say "Linking the theme to GTK 3 and GTK 4 apps"
-for v in gtk-4.0 gtk-3.0; do
+say "Linking the theme to GTK 4 apps"
+for v in gtk-4.0; do
     css="$CONFIG_HOME/$v/gtk.css"
     mkdir -p "$(dirname "$css")"
     touch "$css"
@@ -88,12 +83,19 @@ for v in gtk-4.0 gtk-3.0; do
     fi
 done
 gjs -m "$REPO/tools/render-gtk.js" "$DEST"
+# Le versioni precedenti ridisegnavano i pulsanti finestra, anche in GTK3.
+rm -rf "$CONFIG_HOME/gtk-4.0/nulla-assets"
+remove_gtk_files gtk-3.0
 
 # ───────────── 4. Impostazioni di GNOME e delle estensioni ─────────────
 
 # Chiaro o scuro segue Impostazioni → Aspetto: lo schema colori non viene toccato.
-say "Setting macOS-style window buttons on the right (− + ×)"
-gset "" org.gnome.desktop.wm.preferences button-layout "':minimize,maximize,close'"
+# Pulsanti finestra: Nulla non li cambia più. Se li aveva cambiati una versione
+# precedente si rimette, una volta sola, la disposizione di prima.
+if python3 -I "$REPO/tools/restore-settings.py" "$BACKUP" --has-buttons; then
+    say "Going back to the system window buttons"
+    python3 -I "$REPO/tools/restore-settings.py" "$BACKUP" --buttons
+fi
 
 BLUR_DIR="$(ext_schemadir blur-my-shell@aunetx)"
 if [[ -n "$BLUR_DIR" ]]; then

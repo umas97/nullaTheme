@@ -23,7 +23,7 @@ msgstr "%e %B"
 msgid "%A, %B %e"
 msgstr "%A %e %B"
 
-#: extension/nulla@umas97/extension.js:54 extension/nulla@umas97/extension.js:60
+#: extension/nulla@umas97/extension.js:56 extension/nulla@umas97/extension.js:62
 msgid "Transparency"
 msgstr "Trasparenza"
 
@@ -240,106 +240,114 @@ msgid "In pixels; the pill and the icons adapt"
 msgstr "In pixel; la pillola e le icone si adattano"
 
 #: extension/nulla@umas97/prefs.js:205
+msgid "Keep the bar readable"
+msgstr "Barra sempre leggibile"
+
+#: extension/nulla@umas97/prefs.js:206
+msgid "Less transparent when the wallpaper would hide the text"
+msgstr "Meno trasparente quando lo sfondo nasconderebbe il testo"
+
+#: extension/nulla@umas97/prefs.js:207
 msgid "Apps in the bar"
 msgstr "App nella barra"
 
-#: extension/nulla@umas97/prefs.js:206
+#: extension/nulla@umas97/prefs.js:208
 msgid "Favorite and open apps in the middle; date and time become a bell"
 msgstr "Preferite e app aperte al centro; data e ora diventano una campanella"
 
-#: extension/nulla@umas97/prefs.js:210
+#: extension/nulla@umas97/prefs.js:212
 msgid "Quick Settings"
 msgstr "Impostazioni rapide"
 
-#: extension/nulla@umas97/prefs.js:211
+#: extension/nulla@umas97/prefs.js:213
 msgid "Round icon toggles"
 msgstr "Toggle a icone tonde"
 
-#: extension/nulla@umas97/prefs.js:212
-msgid "Control Center style; right click for the submenu (e.g. Wi-Fi networks)"
-msgstr "Stile Control Center; clic destro per il sottomenu (es. reti Wi-Fi)"
+#: extension/nulla@umas97/prefs.js:214
+msgid "Control Center style; right click or long press for the submenu (e.g. Wi-Fi networks)"
+msgstr "Stile Control Center; clic destro o pressione prolungata per il sottomenu (es. reti Wi-Fi)"
 
-#: extension/nulla@umas97/prefs.js:213
+#: extension/nulla@umas97/prefs.js:215
 msgid "Transparency slider"
 msgstr "Slider della trasparenza"
 
-#: extension/nulla@umas97/prefs.js:214
+#: extension/nulla@umas97/prefs.js:216
 msgid "Below the brightness slider"
 msgstr "Sotto lo slider della luminosità"
 
-#: extension/nulla@umas97/prefs.js:215
+#: extension/nulla@umas97/prefs.js:217
 msgid "Toggle editing"
 msgstr "Modifica dei toggle"
 
-#: extension/nulla@umas97/prefs.js:216
+#: extension/nulla@umas97/prefs.js:218
 msgid "Pencil at the bottom of the panel: hide, add and reorder toggles"
 msgstr "Matita in fondo al pannello: nascondi, aggiungi e riordina i toggle"
 
-#: extension/nulla@umas97/prefs.js:218
+#: extension/nulla@umas97/prefs.js:220
 msgid "Reset toggles"
 msgstr "Ripristina i toggle"
 
-#: extension/nulla@umas97/prefs.js:219
+#: extension/nulla@umas97/prefs.js:221
 msgid "Back to GNOME's order, with every toggle visible again"
 msgstr "Torna all'ordine di GNOME e mostra di nuovo tutti i toggle"
 
-#: extension/nulla@umas97/prefs.js:222
+#: extension/nulla@umas97/prefs.js:224
 msgid "Reset"
 msgstr "Ripristina"
 
-#: extension/nulla@umas97/prefs.js:234
+#: extension/nulla@umas97/prefs.js:236
 msgid "Desktop clock"
 msgstr "Orologio sul desktop"
 
-#: extension/nulla@umas97/prefs.js:235
+#: extension/nulla@umas97/prefs.js:237
 msgid "Show clock"
 msgstr "Mostra orologio"
 
-#: extension/nulla@umas97/prefs.js:236
+#: extension/nulla@umas97/prefs.js:238
 msgid "Its color adapts to the wallpaper to stay readable"
 msgstr "Il colore si adatta allo sfondo per restare leggibile"
 
-#: extension/nulla@umas97/prefs.js:243
+#: extension/nulla@umas97/prefs.js:245
 msgid "Lock and login"
 msgstr "Blocco e accesso"
 
-#: extension/nulla@umas97/prefs.js:244
+#: extension/nulla@umas97/prefs.js:246
 msgid "The login screen (GDM) does not load extensions: install it separately with\ntools/gdm/install-gdm.sh (needs the administrator password)."
 msgstr "La schermata di accesso (GDM) non carica le estensioni: si installa a parte con\ntools/gdm/install-gdm.sh (richiede la password di amministratore)."
 
-#: extension/nulla@umas97/prefs.js:246
+#: extension/nulla@umas97/prefs.js:248
 msgid "Nulla lock screen"
 msgstr "Schermata di blocco Nulla"
 
-#: extension/nulla@umas97/prefs.js:247
+#: extension/nulla@umas97/prefs.js:249
 msgid "Clock in the desktop style, small avatar, glass pill password field"
 msgstr "Orologio nello stile del desktop, avatar piccolo, password a pillola di vetro"
 
-#: extension/nulla@umas97/prefs.js:250
+#: extension/nulla@umas97/prefs.js:252
 msgid "Integrations"
 msgstr "Integrazioni"
 
-#: extension/nulla@umas97/prefs.js:251
+#: extension/nulla@umas97/prefs.js:253
 msgid "Apply to GTK apps"
 msgstr "Applica alle app GTK"
 
-#: extension/nulla@umas97/prefs.js:252
+#: extension/nulla@umas97/prefs.js:254
 msgid "Apps that are already open must be reopened to see changes"
 msgstr "Le app già aperte vanno riaperte per vedere le modifiche"
 
-#: extension/nulla@umas97/prefs.js:254
-msgid "Theme with the system accent and Nulla window buttons; visible after reopening"
-msgstr "Tema con l'accento di sistema e pulsanti finestra di Nulla; visibile alla riapertura"
-
 #: extension/nulla@umas97/prefs.js:256
-msgid "GTK theme with Nulla window buttons; applied while Chrome is closed"
-msgstr "Tema GTK con i pulsanti finestra di Nulla; si applica quando Chrome è chiuso"
+msgid "Theme with the system accent; visible after reopening"
+msgstr "Tema con l'accento di sistema; visibile alla riapertura"
 
-#: extension/nulla@umas97/prefs.js:257
+#: extension/nulla@umas97/prefs.js:258
+msgid "GTK theme; applied while Chrome is closed"
+msgstr "Tema GTK; si applica quando Chrome è chiuso"
+
+#: extension/nulla@umas97/prefs.js:259
 msgid "Match Blur my Shell"
 msgstr "Allinea Blur my Shell"
 
-#: extension/nulla@umas97/prefs.js:258
+#: extension/nulla@umas97/prefs.js:260
 msgid "Use the same corner radii for the blur"
 msgstr "Usa gli stessi raggi degli angoli per la sfocatura"
 
@@ -359,72 +367,72 @@ msgstr "Fine"
 msgid "Hidden · tap to add"
 msgstr "Nascosti · tocca per aggiungere"
 
-#: install.sh:28 tools/gdm/build-gdm-theme.sh:19
+#: install.sh:24 tools/gdm/build-gdm-theme.sh:19
 #, c-format
 msgid "Missing command: %s"
 msgstr "Comando mancante: %s"
 
-#: install.sh:43
+#: install.sh:39
 #, c-format
 msgid "Skipped: %s (schema or key missing)"
 msgstr "Saltato: %s (schema o chiave assente)"
 
-#: install.sh:53
+#: install.sh:49
 #, c-format
 msgid "Backing up the original settings to %s"
 msgstr "Backup delle impostazioni originali in %s"
 
-#: install.sh:64
+#: install.sh:59
 #, c-format
 msgid "Original backup already present, keeping it (%s)"
 msgstr "Backup originale già presente: lo conservo (%s)"
 
-#: install.sh:69
+#: install.sh:64
 #, c-format
 msgid "Copying the extension to %s"
 msgstr "Copio l'estensione in %s"
 
-#: install.sh:78
-msgid "Linking the theme to GTK 3 and GTK 4 apps"
-msgstr "Collego il tema alle app GTK3 e GTK4"
+#: install.sh:73
+msgid "Linking the theme to GTK 4 apps"
+msgstr "Collego il tema alle app GTK4"
 
-#: install.sh:95
-msgid "Setting macOS-style window buttons on the right (− + ×)"
-msgstr "Imposto i pulsanti finestra stile macOS a destra (− + ×)"
+#: install.sh:96
+msgid "Going back to the system window buttons"
+msgstr "Rimetto i pulsanti finestra del sistema"
 
-#: install.sh:100
+#: install.sh:102
 msgid "Blur my Shell: blur on, tint handled by Nulla"
 msgstr "Blur my Shell: sfocatura attiva, tinta gestita da Nulla"
 
-#: install.sh:106
+#: install.sh:108
 msgid "Blur my Shell not found: no blur (the theme works anyway)"
 msgstr "Blur my Shell non trovata: niente sfocatura (il tema funziona comunque)"
 
-#: install.sh:110
+#: install.sh:112
 msgid "Dock: transparency handled by the theme"
 msgstr "Dock: trasparenza gestita dal tema"
 
-#: install.sh:117
+#: install.sh:119
 msgid "Enabling the extension and turning off the dock (apps move to the top bar)"
 msgstr "Attivo l'estensione e disattivo la dock (le app passano nella barra superiore)"
 
-#: install.sh:159
+#: install.sh:161
 msgid "Done."
 msgstr "Fatto."
 
-#: install.sh:160
+#: install.sh:162
 msgid "• Log out and back in to activate the shell theme and the slider."
 msgstr "• Esci e rientra (logout/login) per attivare il tema della shell e lo slider."
 
-#: install.sh:161
+#: install.sh:163
 msgid "• GTK apps that are already open must be reopened."
 msgstr "• Le app GTK già aperte vanno riaperte."
 
-#: install.sh:162
+#: install.sh:164
 msgid "• Accent and light/dark: Settings → Appearance.  Transparency: Quick Settings (top right)."
 msgstr "• Accento e chiaro/scuro: Impostazioni → Aspetto.  Trasparenza: impostazioni rapide (in alto a destra)."
 
-#: install.sh:163
+#: install.sh:165
 msgid "• Uninstall: ./uninstall.sh"
 msgstr "• Disinstallazione: ./uninstall.sh"
 
@@ -508,39 +516,39 @@ msgstr "  accedi dal terminale e lancia: sudo update-alternatives --auto %s"
 msgid "Done: Ubuntu's login screen is back (visible at the next logout)."
 msgstr "Fatto: schermata di accesso di Ubuntu ripristinata (visibile al prossimo logout)."
 
-#: uninstall.sh:15
+#: uninstall.sh:11
 msgid "Disabling the extension and turning the dock back on"
 msgstr "Disattivo l'estensione e riattivo la dock"
 
-#: uninstall.sh:43
+#: uninstall.sh:39
 msgid "Removing files"
 msgstr "Rimuovo i file"
 
-#: uninstall.sh:57
+#: uninstall.sh:46
 msgid "VS Code and Chrome: restoring the previous settings"
 msgstr "VS Code e Chrome: rimetto le impostazioni di prima"
 
-#: uninstall.sh:64
+#: uninstall.sh:53
 msgid "Chrome is open: close it and run ./uninstall.sh again to restore its previous theme"
 msgstr "Chrome è aperto: chiudilo e rilancia ./uninstall.sh per rimettere il tema di prima"
 
-#: uninstall.sh:66
+#: uninstall.sh:55
 msgid "VS Code was saving its settings: run ./uninstall.sh again"
 msgstr "VS Code stava salvando le sue impostazioni: rilancia ./uninstall.sh"
 
-#: uninstall.sh:68
+#: uninstall.sh:57
 #, c-format
 msgid "%s: settings left unchanged (unreadable file), fix them by hand"
 msgstr "%s: impostazioni non modificate (file illeggibile), da sistemare a mano"
 
-#: uninstall.sh:73
+#: uninstall.sh:62
 msgid "Restoring the settings Nulla changed (dock, Blur my Shell, buttons)"
 msgstr "Ripristino le impostazioni cambiate da Nulla (dock, Blur my Shell, pulsanti)"
 
-#: uninstall.sh:78
+#: uninstall.sh:67
 msgid "No backup found: dock and Blur my Shell settings left as they are"
 msgstr "Nessun backup trovato: impostazioni di dock e Blur my Shell lasciate come sono"
 
-#: uninstall.sh:81
+#: uninstall.sh:70
 msgid "Done. Log out and back in to fully return to the previous theme."
 msgstr "Fatto. Esci e rientra per tornare completamente al tema di prima."

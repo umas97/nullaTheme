@@ -22,6 +22,10 @@ import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import {BarClock} from './barClock.js';
 
 const TOOLTIP_DELAY_MS = 350;
+const DOUBLE_TAP_MS = 400;       // un secondo tocco entro questo tempo non conta
+const LAUNCH_TIMEOUT_MS = 15000; // un'app che non apre finestre smette di "avviarsi"
+const PULSE_MS = 600;
+const EDGE_GAP = 6;              // margine sopra la barra (#panel in shell.css.in)
 
 class AppButton {
     constructor(app, menuManager) {
@@ -30,18 +34,27 @@ class AppButton {
         this._menu = null;
         this._label = null;
         this._tooltipId = 0;
+        this._launchId = 0;
+        this._launching = false;
+        this._lastClick = 0;
 
+        // Il pulsante è alto quanto la barra; la parte visibile (evidenziazione,
+        // icona e puntino) è `box`, centrata al suo interno.
         this.actor = new St.Button({
-            style_class: 'nulla-app-button',
+            style_class: 'nulla-app-hit',
             button_mask: St.ButtonMask.ONE | St.ButtonMask.TWO | St.ButtonMask.THREE,
             can_focus: true,
             accessible_name: app.get_name(),
-            y_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.FILL,
+            y_expand: true,
         });
 
-        const box = new St.BoxLayout({
+        const box = this._box = new St.BoxLayout({
+            style_class: 'nulla-app-button',
             orientation: Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            y_expand: true,
         });
         // Dimensione dal CSS (.nulla-app-icon): segue l'altezza della barra.
         this._icon = new St.Icon({
@@ -52,7 +65,19 @@ class AppButton {
         box.add_child(this._icon);
         this._dot = new St.Widget({style_class: 'nulla-app-dot', x_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._dot);
-        this.actor.set_child(box);
+
+        // Zona invisibile che arriva al bordo dello schermo: col puntatore spinto
+        // in alto il clic vale lo stesso.
+        const edge = new St.Widget({
+            reactive: true,
+            x_expand: true,
+            y_expand: true,
+            translation_y: -EDGE_GAP,
+        });
+        const content = new St.Widget({layout_manager: new Clutter.BinLayout(), y_expand: true});
+        content.add_child(edge);
+        content.add_child(box);
+        this.actor.set_child(content);
 
         this.actor.connect('clicked', (_b, button) => this._onClicked(button));
         this.actor.connect('notify::hover', () => this._syncTooltip());
@@ -93,10 +118,46 @@ class AppButton {
     sync(focusApp) {
         const running = this.app.state !== Shell.AppState.STOPPED;
         this._dot.opacity = running ? 255 : 0;
+        if (this.app.state === Shell.AppState.RUNNING)
+            this._setLaunching(false);
+        else if (this.app.state === Shell.AppState.STARTING)
+            this._setLaunching(true);
         if (focusApp === this.app)
             this.actor.add_style_class_name('focused');
         else
             this.actor.remove_style_class_name('focused');
+    }
+
+    /** Icona che pulsa (o resta attenuata, ad animazioni spente) finché l'app non apre una finestra. */
+    _setLaunching(launching) {
+        if (launching === this._launching)
+            return;
+        this._launching = launching;
+
+        if (this._launchId)
+            GLib.source_remove(this._launchId);
+        this._launchId = 0;
+        this._icon.remove_all_transitions();
+        this._icon.opacity = 255;
+        if (!launching)
+            return;
+
+        if (St.Settings.get().enable_animations) {
+            this._icon.ease({
+                opacity: 90,
+                duration: PULSE_MS,
+                mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+                repeatCount: -1,
+                autoReverse: true,
+            });
+        } else {
+            this._icon.opacity = 110;
+        }
+        this._launchId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LAUNCH_TIMEOUT_MS, () => {
+            this._launchId = 0;
+            this._setLaunching(false);
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _onClicked(button) {
@@ -111,8 +172,15 @@ class AppButton {
             return;
         }
 
+        // Doppio tocco: il secondo minimizzerebbe la finestra appena portata avanti.
+        const now = GLib.get_monotonic_time() / 1000;
+        if (now - this._lastClick < DOUBLE_TAP_MS)
+            return;
+        this._lastClick = now;
+
         const windows = this.app.get_windows().filter(w => !w.skip_taskbar);
         if (windows.length === 0) {
+            this._setLaunching(true);
             this.app.activate();
             return;
         }
@@ -162,8 +230,8 @@ class AppButton {
             this._label = new St.Label({style_class: 'dash-label nulla-app-label', text: this.app.get_name()});
             Main.uiGroup.add_child(this._label);
         }
-        const [x, y] = this.actor.get_transformed_position();
-        const [w, h] = this.actor.get_transformed_size();
+        const [x, y] = this._box.get_transformed_position();
+        const [w, h] = this._box.get_transformed_size();
         const [, labelWidth] = this._label.get_preferred_width(-1);
         this._label.set_position(
             Math.round(x + w / 2 - labelWidth / 2),
@@ -182,6 +250,9 @@ class AppButton {
         if (this._dragging)
             Main.overview.endItemDrag(this);
         this._draggable = null;
+        if (this._launchId)
+            GLib.source_remove(this._launchId);
+        this._launchId = 0;
         this._hideTooltip();
         this._label?.destroy();
         this._menu?.destroy();
@@ -204,9 +275,16 @@ export class PanelLayout {
 
         this._box = new St.BoxLayout({
             style_class: 'nulla-taskbar',
-            y_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.FILL,
+            y_expand: true,
         });
         this._menuManager = new PopupMenu.PopupMenuManager(this._box);
+        // All'uscita la shell distrugge la barra senza chiamare disable(), mentre
+        // le app si stanno chiudendo: i segnali non devono toccare pulsanti distrutti.
+        this._box.connect('destroy', () => {
+            this._disconnectApps();
+            this._buttons.clear();
+        });
 
         // La barra accetta icone trascinate (proprie o dalla griglia app).
         this._box._delegate = this;
@@ -236,17 +314,20 @@ export class PanelLayout {
     disable() {
         Main.overview.disconnectObject(this);
         this._endDrag();
-        Main.sessionMode.disconnectObject(this);
-        this._favorites.disconnectObject(this);
-        this._appSystem.disconnectObject(this);
-        this._tracker.disconnectObject(this);
+        this._disconnectApps();
 
         this._unpatchDateMenu();
         this._restoreLayout();
 
         this._box.destroy();
-        this._buttons.clear();
         this._box = this._menuManager = null;
+    }
+
+    _disconnectApps() {
+        Main.sessionMode.disconnectObject(this);
+        this._favorites.disconnectObject(this);
+        this._appSystem.disconnectObject(this);
+        this._tracker.disconnectObject(this);
     }
 
     // ───────────── posizioni nella barra ─────────────
@@ -378,7 +459,10 @@ export class PanelLayout {
         }
 
         if (!this._placeholder) {
-            this._placeholder = new St.Widget({style_class: 'nulla-app-placeholder'});
+            this._placeholder = new St.Widget({
+                style_class: 'nulla-app-placeholder',
+                y_align: Clutter.ActorAlign.CENTER,
+            });
             this._box.insert_child_at_index(this._placeholder, index);
         } else if (index !== this._placeholderIndex) {
             this._box.set_child_at_index(this._placeholder, index);
@@ -458,7 +542,10 @@ export class PanelLayout {
         const buttons = new Map();
         apps.forEach((app, index) => {
             const id = app.get_id();
-            const button = this._buttons.get(id) ?? new AppButton(app, this._menuManager);
+            // Dopo un aggiornamento la stessa app può essere un oggetto nuovo: un
+            // pulsante legato a quello vecchio non ne vedrebbe più le finestre.
+            const known = this._buttons.get(id);
+            const button = known?.app === app ? known : new AppButton(app, this._menuManager);
             buttons.set(id, button);
             if (button.actor.get_parent() === this._box)
                 this._box.set_child_at_index(button.actor, index);
@@ -467,7 +554,7 @@ export class PanelLayout {
         });
 
         for (const [id, button] of this._buttons) {
-            if (!buttons.has(id))
+            if (buttons.get(id) !== button)
                 button.actor.destroy();
         }
         this._buttons = buttons;

@@ -71,6 +71,9 @@ export default class PreviewExtension extends Extension {
         gtk3?.move_resize_frame(false, 1110, 600, 450, 300);
         await wait(1500);
 
+        await this._testBar(move);
+        if (GLib.getenv('NULLA_PREVIEW_ONLY') === 'bar')
+            return;
         await this._testDrag(move);
 
         // Puntatore sul pulsante "chiudi" (ultimo a destra): simboli + colore chiaro
@@ -155,6 +158,88 @@ export default class PreviewExtension extends Extension {
 
         // Ultimo: schermata di blocco (non si può sbloccare senza password, la shell poi chiude)
         await this._testLockScreen();
+    }
+
+    // Barra: clic sul bordo dello schermo, doppio tocco, avvio, contrasto; toggle: pressione prolungata.
+    async _testBar(move) {
+        const check = (what, ok) => console.log(`[preview] barra: ${ok ? 'OK' : 'ERRORE'} ${what}`);
+        const press = async (ms = 60) => {
+            this._pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+            await wait(ms);
+            this._pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        };
+        const taskbar = Main.panel._centerBox.get_children().find(c => c.has_style_class_name?.('nulla-taskbar'));
+        const buttons = taskbar.get_children().map(c => c._delegate);
+        const centerX = b => b.actor.get_transformed_position()[0] + b.actor.width / 2;
+        const target = buttons.find(b => b.app.get_windows().length === 1 &&
+            b.app.get_windows()[0] !== global.display.focus_window);
+        const [win] = target.app.get_windows();
+
+        move(centerX(target), 1);
+        await wait(300);
+        check('evidenziata dal bordo', target.actor.hover);
+        await press();
+        await wait(120);
+        await press();
+        await wait(500);
+        check('clic sul bordo porta avanti la finestra', global.display.focus_window === win);
+        check('il doppio tocco non la minimizza', !win.minimized);
+        await press();
+        await wait(500);
+        check('un tocco successivo la minimizza', win.minimized);
+        await press();
+        await wait(500);
+        check('e un altro la riapre', !win.minimized);
+
+        const stopped = buttons.find(b => b.app.get_id().includes('Nautilus'));
+        if (stopped) {
+            move(centerX(stopped), 20);
+            await wait(200);
+            await press();
+            await wait(60);
+            check('icona attenuata durante l\'avvio', stopped._launching && stopped._icon.opacity < 255);
+            for (let i = 0; i < 80 && stopped._launching; i++)
+                await wait(100);
+            check('icona normale ad app aperta', stopped.app.get_windows().length > 0 && stopped._icon.opacity === 255);
+            for (const w of stopped.app.get_windows())
+                w.delete(global.get_current_time());
+        }
+
+        const settings = this.getSettingsFor(NULLA_SCHEMA);
+        settings.set_int('transparency', 100);
+        await wait(800);
+        const alpha = () => Main.panel.get_theme_node().get_background_color().alpha;
+        const adapted = alpha();
+        await shot('00-barra-contrasto');
+        settings.set_boolean('panel-contrast', false);
+        await wait(800);
+        console.log(`[preview] barra: opacità al 100% di trasparenza: con contrasto ${adapted}, senza ${alpha()}`);
+        check('il contrasto non rende la barra più trasparente', adapted >= alpha());
+        settings.reset('panel-contrast');
+        settings.reset('transparency');
+
+        const qs = Main.panel.statusArea.quickSettings;
+        qs.menu.open(false);
+        await wait(1200);
+        const toggle = qs.menu._grid.get_children().find(c => c.visible && c.menuEnabled && c._menuButton &&
+            c.has_style_class_name?.('nulla-icon-toggle'));
+        if (toggle) {
+            const before = toggle.checked;
+            const [x, y] = toggle.get_transformed_position();
+            move(x + toggle.width / 2, y + toggle.height / 2);
+            await wait(300);
+            await press(1000);
+            await wait(500);
+            check('pressione prolungata apre il menu del toggle', toggle.menu.isOpen);
+            check('senza cambiarne lo stato', toggle.checked === before);
+            await shot('00-toggle-pressione');
+            toggle.menu.close(false);
+        } else {
+            console.log('[preview] barra: nessun toggle con menu');
+        }
+        qs.menu.close(false);
+        move(800, 500);
+        await wait(500);
     }
 
     // Trascina la prima icona della barra oltre la terza e verifica l'ordine dei preferiti.

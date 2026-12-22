@@ -69,9 +69,7 @@ def running(name):
 
 # ───────────── VS Code ─────────────
 # Temi colori generati dall'estensione (scuro e chiaro, scelto in automatico come
-# il sistema), barra del titolo di GNOME (i pulsanti disegnati da VS Code non si
-# possono restilizzare) e menu di VS Code, così menu e ricerca stanno nella
-# stessa barra.
+# il sistema). Barra del titolo e menu restano quelli di VS Code.
 
 VSCODE_SETTINGS = os.path.join(CONFIG, 'Code', 'User', 'settings.json')
 VSCODE_THEME_DIR = os.path.join(HOME, '.vscode', 'extensions', 'nulla.nulla-theme-1.0.0')
@@ -80,9 +78,23 @@ VSCODE_VALUES = {
     'window.autoDetectColorScheme': True,
     'workbench.preferredDarkColorTheme': 'Nulla',
     'workbench.preferredLightColorTheme': 'Nulla Light',
+}
+# Chiavi impostate dalle versioni precedenti: `apply` rimette il valore di prima.
+VSCODE_RETIRED = {
     'window.titleBarStyle': 'native',
     'window.menuStyle': 'custom',
 }
+
+
+def put_back(data, old, values):
+    """Rimette in `data` i valori annotati in `old`, solo dove c'è ancora quello di Nulla."""
+    for key, value in values.items():
+        if key not in old or data.get(key) != value:
+            continue  # mai toccata, o cambiata dall'utente: resta così
+        if old[key] is MISSING:
+            del data[key]
+        else:
+            data[key] = old[key]
 
 
 def mtime(path):
@@ -113,29 +125,28 @@ def vscode(action, attempts=3):
         if new:
             os.makedirs(RECORDS, exist_ok=True)
             save(record, {**old, **new})
-        if any(data.get(k) != v for k, v in VSCODE_VALUES.items()):
+        updated = {**data, **VSCODE_VALUES}
+        put_back(updated, old, VSCODE_RETIRED)
+        if updated != data:
             # Copia intera del file prima della prima modifica di Nulla.
             backup = os.path.join(RECORDS, 'vscode-settings.json')
             if exists and not os.path.exists(backup):
                 os.makedirs(RECORDS, exist_ok=True)
                 shutil.copy2(VSCODE_SETTINGS, backup)
-            data.update(VSCODE_VALUES)
             os.makedirs(os.path.dirname(VSCODE_SETTINGS), exist_ok=True)
             # VS Code ha salvato nel frattempo: si rilegge, per non perdere la sua modifica.
             if mtime(VSCODE_SETTINGS) != before:
                 return vscode(action, attempts - 1) if attempts > 1 else BUSY
-            save(VSCODE_SETTINGS, data, indent=4, ensure_ascii=False)
+            save(VSCODE_SETTINGS, updated, indent=4, ensure_ascii=False)
+        if any(k in old for k in VSCODE_RETIRED):
+            # Fuori dal record: da qui in poi sono scelte dell'utente.
+            kept = {k: v for k, v in {**old, **new}.items() if k not in VSCODE_RETIRED}
+            save(record, kept)
         return 0
 
     if old_record is not None:
         if exists:  # settings.json cancellato nel frattempo: non lo si ricrea
-            for key, value in VSCODE_VALUES.items():
-                if data.get(key) != value:
-                    continue  # cambiato dall'utente: resta così
-                if old_record.get(key) is MISSING:
-                    data.pop(key, None)
-                else:
-                    data[key] = old_record[key]
+            put_back(data, old_record, {**VSCODE_VALUES, **VSCODE_RETIRED})
             if mtime(VSCODE_SETTINGS) != before:
                 return vscode(action, attempts - 1) if attempts > 1 else BUSY
             save(VSCODE_SETTINGS, data, indent=4, ensure_ascii=False)
@@ -147,7 +158,7 @@ def vscode(action, attempts=3):
 
 
 # ───────────── Chrome ─────────────
-# Tema "GTK": pulsanti finestra e colori vengono dal tema GTK. Chrome riscrive le
+# Tema "GTK": i colori vengono dal tema GTK. Chrome riscrive le
 # Preferences quando si chiude, quindi si possono cambiare solo a Chrome chiuso.
 
 CHROME_PREFS = os.path.join(CONFIG, 'google-chrome', 'Default', 'Preferences')

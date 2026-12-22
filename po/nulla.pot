@@ -23,7 +23,7 @@ msgstr ""
 msgid "%A, %B %e"
 msgstr ""
 
-#: extension/nulla@umas97/extension.js:54 extension/nulla@umas97/extension.js:60
+#: extension/nulla@umas97/extension.js:56 extension/nulla@umas97/extension.js:62
 msgid "Transparency"
 msgstr ""
 
@@ -240,106 +240,114 @@ msgid "In pixels; the pill and the icons adapt"
 msgstr ""
 
 #: extension/nulla@umas97/prefs.js:205
-msgid "Apps in the bar"
+msgid "Keep the bar readable"
 msgstr ""
 
 #: extension/nulla@umas97/prefs.js:206
+msgid "Less transparent when the wallpaper would hide the text"
+msgstr ""
+
+#: extension/nulla@umas97/prefs.js:207
+msgid "Apps in the bar"
+msgstr ""
+
+#: extension/nulla@umas97/prefs.js:208
 msgid "Favorite and open apps in the middle; date and time become a bell"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:210
+#: extension/nulla@umas97/prefs.js:212
 msgid "Quick Settings"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:211
+#: extension/nulla@umas97/prefs.js:213
 msgid "Round icon toggles"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:212
-msgid "Control Center style; right click for the submenu (e.g. Wi-Fi networks)"
-msgstr ""
-
-#: extension/nulla@umas97/prefs.js:213
-msgid "Transparency slider"
-msgstr ""
-
 #: extension/nulla@umas97/prefs.js:214
-msgid "Below the brightness slider"
+msgid "Control Center style; right click or long press for the submenu (e.g. Wi-Fi networks)"
 msgstr ""
 
 #: extension/nulla@umas97/prefs.js:215
-msgid "Toggle editing"
+msgid "Transparency slider"
 msgstr ""
 
 #: extension/nulla@umas97/prefs.js:216
-msgid "Pencil at the bottom of the panel: hide, add and reorder toggles"
+msgid "Below the brightness slider"
+msgstr ""
+
+#: extension/nulla@umas97/prefs.js:217
+msgid "Toggle editing"
 msgstr ""
 
 #: extension/nulla@umas97/prefs.js:218
+msgid "Pencil at the bottom of the panel: hide, add and reorder toggles"
+msgstr ""
+
+#: extension/nulla@umas97/prefs.js:220
 msgid "Reset toggles"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:219
+#: extension/nulla@umas97/prefs.js:221
 msgid "Back to GNOME's order, with every toggle visible again"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:222
+#: extension/nulla@umas97/prefs.js:224
 msgid "Reset"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:234
+#: extension/nulla@umas97/prefs.js:236
 msgid "Desktop clock"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:235
+#: extension/nulla@umas97/prefs.js:237
 msgid "Show clock"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:236
+#: extension/nulla@umas97/prefs.js:238
 msgid "Its color adapts to the wallpaper to stay readable"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:243
+#: extension/nulla@umas97/prefs.js:245
 msgid "Lock and login"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:244
+#: extension/nulla@umas97/prefs.js:246
 msgid "The login screen (GDM) does not load extensions: install it separately with\ntools/gdm/install-gdm.sh (needs the administrator password)."
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:246
+#: extension/nulla@umas97/prefs.js:248
 msgid "Nulla lock screen"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:247
+#: extension/nulla@umas97/prefs.js:249
 msgid "Clock in the desktop style, small avatar, glass pill password field"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:250
+#: extension/nulla@umas97/prefs.js:252
 msgid "Integrations"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:251
+#: extension/nulla@umas97/prefs.js:253
 msgid "Apply to GTK apps"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:252
+#: extension/nulla@umas97/prefs.js:254
 msgid "Apps that are already open must be reopened to see changes"
 msgstr ""
 
-#: extension/nulla@umas97/prefs.js:254
-msgid "Theme with the system accent and Nulla window buttons; visible after reopening"
-msgstr ""
-
 #: extension/nulla@umas97/prefs.js:256
-msgid "GTK theme with Nulla window buttons; applied while Chrome is closed"
-msgstr ""
-
-#: extension/nulla@umas97/prefs.js:257
-msgid "Match Blur my Shell"
+msgid "Theme with the system accent; visible after reopening"
 msgstr ""
 
 #: extension/nulla@umas97/prefs.js:258
+msgid "GTK theme; applied while Chrome is closed"
+msgstr ""
+
+#: extension/nulla@umas97/prefs.js:259
+msgid "Match Blur my Shell"
+msgstr ""
+
+#: extension/nulla@umas97/prefs.js:260
 msgid "Use the same corner radii for the blur"
 msgstr ""
 
@@ -359,72 +367,72 @@ msgstr ""
 msgid "Hidden · tap to add"
 msgstr ""
 
-#: install.sh:28 tools/gdm/build-gdm-theme.sh:19
+#: install.sh:24 tools/gdm/build-gdm-theme.sh:19
 #, c-format
 msgid "Missing command: %s"
 msgstr ""
 
-#: install.sh:43
+#: install.sh:39
 #, c-format
 msgid "Skipped: %s (schema or key missing)"
 msgstr ""
 
-#: install.sh:53
+#: install.sh:49
 #, c-format
 msgid "Backing up the original settings to %s"
 msgstr ""
 
-#: install.sh:64
+#: install.sh:59
 #, c-format
 msgid "Original backup already present, keeping it (%s)"
 msgstr ""
 
-#: install.sh:69
+#: install.sh:64
 #, c-format
 msgid "Copying the extension to %s"
 msgstr ""
 
-#: install.sh:78
-msgid "Linking the theme to GTK 3 and GTK 4 apps"
+#: install.sh:73
+msgid "Linking the theme to GTK 4 apps"
 msgstr ""
 
-#: install.sh:95
-msgid "Setting macOS-style window buttons on the right (− + ×)"
+#: install.sh:96
+msgid "Going back to the system window buttons"
 msgstr ""
 
-#: install.sh:100
+#: install.sh:102
 msgid "Blur my Shell: blur on, tint handled by Nulla"
 msgstr ""
 
-#: install.sh:106
+#: install.sh:108
 msgid "Blur my Shell not found: no blur (the theme works anyway)"
 msgstr ""
 
-#: install.sh:110
+#: install.sh:112
 msgid "Dock: transparency handled by the theme"
 msgstr ""
 
-#: install.sh:117
+#: install.sh:119
 msgid "Enabling the extension and turning off the dock (apps move to the top bar)"
 msgstr ""
 
-#: install.sh:159
+#: install.sh:161
 msgid "Done."
 msgstr ""
 
-#: install.sh:160
+#: install.sh:162
 msgid "• Log out and back in to activate the shell theme and the slider."
 msgstr ""
 
-#: install.sh:161
+#: install.sh:163
 msgid "• GTK apps that are already open must be reopened."
 msgstr ""
 
-#: install.sh:162
+#: install.sh:164
 msgid "• Accent and light/dark: Settings → Appearance.  Transparency: Quick Settings (top right)."
 msgstr ""
 
-#: install.sh:163
+#: install.sh:165
 msgid "• Uninstall: ./uninstall.sh"
 msgstr ""
 
@@ -508,39 +516,39 @@ msgstr ""
 msgid "Done: Ubuntu's login screen is back (visible at the next logout)."
 msgstr ""
 
-#: uninstall.sh:15
+#: uninstall.sh:11
 msgid "Disabling the extension and turning the dock back on"
 msgstr ""
 
-#: uninstall.sh:43
+#: uninstall.sh:39
 msgid "Removing files"
 msgstr ""
 
-#: uninstall.sh:57
+#: uninstall.sh:46
 msgid "VS Code and Chrome: restoring the previous settings"
 msgstr ""
 
-#: uninstall.sh:64
+#: uninstall.sh:53
 msgid "Chrome is open: close it and run ./uninstall.sh again to restore its previous theme"
 msgstr ""
 
-#: uninstall.sh:66
+#: uninstall.sh:55
 msgid "VS Code was saving its settings: run ./uninstall.sh again"
 msgstr ""
 
-#: uninstall.sh:68
+#: uninstall.sh:57
 #, c-format
 msgid "%s: settings left unchanged (unreadable file), fix them by hand"
 msgstr ""
 
-#: uninstall.sh:73
+#: uninstall.sh:62
 msgid "Restoring the settings Nulla changed (dock, Blur my Shell, buttons)"
 msgstr ""
 
-#: uninstall.sh:78
+#: uninstall.sh:67
 msgid "No backup found: dock and Blur my Shell settings left as they are"
 msgstr ""
 
-#: uninstall.sh:81
+#: uninstall.sh:70
 msgid "Done. Log out and back in to fully return to the previous theme."
 msgstr ""

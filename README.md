@@ -1,8 +1,7 @@
 # Nulla
 
 **A minimal light and dark theme for GNOME Shell and GTK apps**: glass surfaces with
-adjustable transparency, GNOME's native accent color, macOS-style window buttons and a
-floating pill-shaped top bar that replaces the dock.
+adjustable transparency, GNOME's native accent color and a floating pill-shaped top bar that replaces the dock.
 
 | Dark | Light |
 |---|---|
@@ -22,13 +21,13 @@ floating pill-shaped top bar that replaces the dock.
   lock and login screens stay dark, on top of the blurred wallpaper.
 - **Native accent**: pick it in *Settings → Appearance* and the shell, GTK apps and
   VS Code follow it.
-- **macOS-style window buttons** on the right, in the order − + ×: clean
-  yellow/green/red dots. Hover the group and the symbols appear; the button under the
-  pointer lights up. When the window is not focused the dots turn grey.
+- **Standard window buttons**: minimize, maximize and close stay the ones of the system
+  and of each app.
 - **Floating pill top bar** with adjustable height: workspaces on the left, favorite and
   running apps in the middle (the dock is turned off), status icons, a notification bell
-  and Quick Settings on the right. Apps in the bar can be reordered by dragging.
-- **Control Center-style Quick Settings**: round icon-only toggles. Right-click a
+  and Quick Settings on the right. Apps in the bar can be reordered by dragging. The bar
+  gets less transparent by itself where the wallpaper would hide the text.
+- **Control Center-style Quick Settings**: round icon-only toggles. Right-click or long-press a
   toggle for its menu (e.g. Wi-Fi networks). The pencil button enters an edit mode, as
   on Android: tap to hide or show a toggle, drag to reorder.
 - **Essential calendar and notifications**: no events, weather or world clocks;
@@ -40,9 +39,8 @@ floating pill-shaped top bar that replaces the dock.
 - **Lock screen and login screen** in the same style: blurred wallpaper, the same
   clock, a small avatar and a pill-shaped password field.
 - **VS Code and Chrome** (optional, one switch each): VS Code gets "Nulla" and
-  "Nulla Light" color themes that follow the accent and the system style, and uses the
-  GNOME title bar; Chrome switches to its GTK theme. Either way the window buttons
-  match the rest of the desktop.
+  "Nulla Light" color themes that follow the accent and the system style; Chrome
+  switches to its GTK theme.
 - **Translated**: preferences, shell labels and install scripts follow the system
   language, with English as the fallback.
 - **Blur my Shell** integration: blur behind the bar and menus, with corner
@@ -83,9 +81,8 @@ to `~/.local/share/nulla/backup-originale/`; reinstalling never overwrites that 
 What it changes:
 
 - copies the extension to `~/.local/share/gnome-shell/extensions/nulla@umas97`;
-- adds `@import url("nulla.css");` to `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css`;
-- sets the window button layout `:minimize,maximize,close` (light or dark is left to
-  *Settings → Appearance*);
+- adds an `@import` of `nulla.css` to `~/.config/gtk-4.0/gtk.css` (light or dark is left
+  to *Settings → Appearance*);
 - configures Blur my Shell (no tint of its own) and turns off Dash to Dock / Ubuntu Dock.
 
 ### Login screen (optional)
@@ -115,7 +112,7 @@ alternative with `update-alternatives`. If anything goes wrong, switch to a text
 | Corner radius, bar height, clock style and position, every feature on/off | *Extensions* → Nulla → ⚙ |
 | VS Code / Chrome theming | *Extensions* → Nulla → ⚙ → *Integrations* |
 | Apps in the bar | click = open / focus / minimize · middle click = new window · right click = menu · drag = reorder (drag from the app grid to add) |
-| Quick Settings toggles | right click = toggle menu · ✎ = edit mode |
+| Quick Settings toggles | right click or long press = toggle menu · ✎ = edit mode |
 
 ### VS Code and Chrome
 
@@ -123,11 +120,8 @@ Both switches are on by default and are applied by the extension at login. Turni
 off puts back the settings that were there before.
 
 - **VS Code** sets the "Nulla" / "Nulla Light" themes with
-  `window.autoDetectColorScheme` (they switch with the system),
-  `window.titleBarStyle: native` (the window buttons are drawn by GNOME, since VS Code's
-  own buttons cannot be restyled) and `window.menuStyle: custom` (menu and search share
-  one bar). Restart VS Code to see it. If `settings.json` contains comments it is left
-  alone.
+  `window.autoDetectColorScheme` (they switch with the system). Restart VS Code to see
+  it. If `settings.json` contains comments it is left alone.
 - **Chrome** is switched to its GTK theme. Chrome rewrites its preferences when it
   quits, so the change waits until Chrome is closed. If Chrome Sync brings back a
   colored theme, the extension applies GTK again at the next login; you can also pick
@@ -141,7 +135,7 @@ off puts back the settings that were there before.
 
 Removes the extension and the GTK files, puts back VS Code's and Chrome's previous
 settings, and turns the dock back on. From the backup taken at install time it restores
-only the settings Nulla changed (Blur my Shell, dock, button layout), and only where they
+only the settings Nulla changed (Blur my Shell, dock), and only where they
 still hold Nulla's value: anything you changed afterwards is left alone. Log out and back
 in to finish.
 
@@ -155,8 +149,7 @@ in to finish.
   `@media (prefers-color-scheme: dark)`. The window background is translucent, while
   the content (`toolbarview > :first-child`, `.content-pane`) has its own nearly opaque
   background, so only title bars and sidebars let the wallpaper through.
-- **GTK 3**: only the window buttons change; colors stay Yaru's, which follows the
-  system accent anyway.
+- **GTK 3** apps are left alone: they keep Yaru, which follows the system accent anyway.
 - **Transparency**: every surface has a weight `k` in `tokens.js`; with the slider at
   `t`, its opacity is `1 − k·t`. Changing the weights changes the character of the
   whole theme.
@@ -174,6 +167,7 @@ extension/nulla@umas97/
 ├── panelLayout.js    apps in the top bar, bell, essential calendar
 ├── barClock.js       bell that turns into the time when the desktop clock is hidden
 ├── clockFace.js      clock styles, shared by the desktop and the lock screen
+├── wallpaper.js      wallpaper brightness, for the clock color and the bar contrast
 ├── desktopClock.js   desktop clock with adaptive color
 ├── lockScreen.js     Nulla clock on the lock screen
 ├── prefs.js          preferences window
@@ -183,9 +177,7 @@ extension/nulla@umas97/
     ├── auth.css.in   lock and login screen (shared with GDM)
     ├── gdm.css.in    login screen only
     ├── gtk4.css.in   GTK 4 / libadwaita
-    ├── gtk3.css.in   GTK 3 window buttons
-    ├── vscode/       VS Code color theme templates (dark and light)
-    └── assets/       × − + symbols for the window buttons
+    └── vscode/       VS Code color theme templates (dark and light)
 po/                   translations (see po/README.md)
 tools/
 ├── common.sh         shared shell helpers (paths, translated messages)
@@ -218,10 +210,8 @@ variant; the screenshots in this README are built with
 - **No blur behind windows**: GNOME does not support it, so app transparency is a plain
   tint.
 - **Flatpak apps** don't read `~/.config/gtk-4.0` until you allow it:
-  `flatpak override --user --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-config/gtk-3.0:ro`
-- **Snap apps** built with GTK 4 get the theme; GTK 3 snaps get it without the symbols
-  inside the window buttons (snap confinement only lets them read CSS files). Snap apps
-  that draw their own windows (Flutter, Electron) are not themed; VS Code and Chrome are
+  `flatpak override --user --filesystem=xdg-config/gtk-4.0:ro`
+- **Snap apps** built with GTK 4 get the theme. Snap apps that draw their own windows (Flutter, Electron) are not themed; VS Code and Chrome are
   handled as described above.
 - **Apps in the bar**: dragging a running app that isn't a favorite adds it to the
   favorites (as in the dock); remove it with right click → *Unpin*.

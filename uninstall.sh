@@ -7,10 +7,6 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$REPO/tools/common.sh"
 DEST="$DATA_HOME/gnome-shell/extensions/$UUID"
 BACKUP="$DATA_HOME/nulla/backup-originale"
-# Percorso assoluto: le app snap vedono gtk.css come collegamento nella propria
-# home, dove un percorso relativo non porterebbe a nulla.css.
-import_line() { printf '@import url("file://%s/%s/nulla.css");' "$CONFIG_HOME" "$1"; }
-OLD_IMPORT_LINE='@import url("nulla.css");'  # versioni precedenti
 
 say "Disabling the extension and turning the dock back on"
 gnome-extensions disable "$UUID" 2>/dev/null || true
@@ -42,15 +38,8 @@ PY
 
 say "Removing files"
 rm -rf "$DEST" "${XDG_CACHE_HOME:-$HOME/.cache}/nulla"
-for v in gtk-4.0 gtk-3.0; do
-    dir="$CONFIG_HOME/$v"
-    rm -rf "$dir/nulla.css" "$dir/nulla-assets"
-    if [[ -f "$dir/gtk.css" ]]; then
-        grep -vxF -e "$(import_line "$v")" -e "$OLD_IMPORT_LINE" "$dir/gtk.css" > "$dir/gtk.css.nulla-tmp" || true
-        mv "$dir/gtk.css.nulla-tmp" "$dir/gtk.css"
-        # se gtk.css esisteva solo per Nulla, lo togliamo
-        [[ -s "$dir/gtk.css" ]] || rm -f "$dir/gtk.css"
-    fi
+for v in gtk-4.0 gtk-3.0; do  # gtk-3.0: versioni precedenti
+    remove_gtk_files "$v"
 done
 dconf reset -f /org/gnome/shell/extensions/nulla/
 
@@ -69,7 +58,7 @@ for app in vscode chrome; do
     esac
 done
 
-if [[ -f "$BACKUP/button-layout" || -f "$BACKUP/restore.sh" ]]; then
+if [[ -d "$BACKUP" ]]; then
     say "Restoring the settings Nulla changed (dock, Blur my Shell, buttons)"
     python3 -I "$REPO/tools/restore-settings.py" "$BACKUP"
     rm -rf "$BACKUP"

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Nulla — ripristino delle impostazioni salvate da install.sh.
 
-Uso: python3 -I tools/restore-settings.py <cartella-backup>
+Uso: python3 -I tools/restore-settings.py <cartella-backup> [--has-buttons | --buttons]
+
+--has-buttons  esce con 0 se una versione precedente aveva cambiato i pulsanti finestra
+--buttons      rimette soltanto i pulsanti finestra (una volta sola)
 
 Si rimettono solo le chiavi che Nulla cambia, e solo se hanno ancora il valore
 messo da Nulla: le modifiche fatte dall'utente dopo l'installazione (sfocatura,
@@ -41,7 +44,8 @@ MANAGED = {
         'custom-background-color': 'false',
     },
 }
-NULLA_BUTTONS = "':minimize,maximize,close'"
+NULLA_BUTTONS = "':minimize,maximize,close'"  # versioni precedenti
+BUTTONS_DONE = 'pulsanti-ripristinati'  # nella cartella del backup: già rimessi
 
 
 def dconf(*args):
@@ -75,6 +79,8 @@ def restore_key(path, saved, nulla_value):
 
 def saved_buttons(backup):
     """Valore originale di button-layout: (trovato, valore o None = predefinito)."""
+    if os.path.exists(os.path.join(backup, BUTTONS_DONE)):
+        return False, None
     saved = os.path.join(backup, 'button-layout')
     if os.path.exists(saved):
         value = open(saved).read().strip()
@@ -90,15 +96,20 @@ def saved_buttons(backup):
     return False, None
 
 
+def restore_buttons(backup):
+    found, value = saved_buttons(backup)
+    if found:
+        restore_key(BUTTONS, value, NULLA_BUTTONS)
+        open(os.path.join(backup, BUTTONS_DONE), 'w').close()
+
+
 def main(backup):
     for base, keys in MANAGED.items():
         dump = read_dump(os.path.join(backup, os.path.basename(base.rstrip('/')) + '.dconf'))
         for key, nulla_value in keys.items():
             restore_key(base + key, dump.get(key), nulla_value)
 
-    found, value = saved_buttons(backup)
-    if found:
-        restore_key(BUTTONS, value, NULLA_BUTTONS)
+    restore_buttons(backup)
 
     # Lo schema chiaro/scuro non lo tocca più Nulla: non si ripristina.
 
@@ -110,6 +121,12 @@ def main(backup):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
+    args = sys.argv[1:]
+    if not args or not os.path.isdir(args[0]) or args[1:] not in ([], ['--has-buttons'], ['--buttons']):
         sys.exit(__doc__)
-    main(sys.argv[1])
+    if args[1:] == ['--has-buttons']:
+        sys.exit(0 if saved_buttons(args[0])[0] else 1)
+    elif args[1:] == ['--buttons']:
+        restore_buttons(args[0])
+    else:
+        main(args[0])

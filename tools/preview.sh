@@ -8,6 +8,9 @@
 # finestre demo e salva gli screenshot come PNG. Le estensioni Blur my Shell e
 # Dash to Dock vengono copiate dalla tua home, lo sfondo è il tuo (salvo
 # NULLA_PREVIEW_WALLPAPER).
+#
+# NULLA_PREVIEW_BLUR_SAVER=true lascia che il risparmio energetico spenga la sfocatura.
+# NULLA_PREVIEW_ONLY=bar esegue solo le prove della barra (meno di un minuto).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -57,6 +60,9 @@ gsettings set org.gnome.shell enabled-extensions "['blur-my-shell@aunetx', 'dash
 gsettings set org.gnome.shell welcome-dialog-last-shown-version "'999'"
 bash $(printf %q "$REPO/install.sh") > $(printf %q "$WORK/install.log") 2>&1
 gsettings set org.gnome.shell enabled-extensions "\$(gsettings get org.gnome.shell enabled-extensions | sed "s/]\$/, 'nullapreview@local']/")"
+# Sfocatura visibile negli screenshot anche se il PC è in risparmio energetico.
+BLUR_SCHEMAS="\$HOME/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas"
+[[ -d "\$BLUR_SCHEMAS" ]] && gsettings --schemadir "\$BLUR_SCHEMAS" set org.gnome.shell.extensions.blur-my-shell power-saver ${NULLA_PREVIEW_BLUR_SAVER:-false} || true
 exec timeout 300 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1600x1000 --mode=ubuntu
 EOF
 
@@ -73,6 +79,7 @@ env -i \
     XDG_DATA_DIRS=/usr/share/ubuntu:/usr/share/gnome:/usr/local/share:/usr/share \
     XDG_CURRENT_DESKTOP=ubuntu:GNOME XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=ubuntu \
     NULLA_PREVIEW_OUT="$OUT" NULLA_PREVIEW_DEMOS="$REPO/tools/preview" \
+    NULLA_PREVIEW_ONLY="${NULLA_PREVIEW_ONLY:-}" \
     NULLA_PREVIEW_GDM_CSS="$WORK/gdm-part.css" \
     dbus-run-session -- bash "$WORK/inner.sh" > "$WORK/shell.log" 2>&1 || true
 

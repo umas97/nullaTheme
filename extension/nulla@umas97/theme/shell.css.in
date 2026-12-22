@@ -17,7 +17,8 @@
   background-color: rgba({{panel_bg}}, {{a_panel}}) !important;
   border: 1px solid {{ink:0.09}};
   border-radius: {{r_panel}}px;
-  /* stesso spazio sopra e sotto: le finestre massimizzate iniziano dopo il margine */
+  /* il margine in alto è anche EDGE_GAP in panelLayout.js;
+     stesso spazio sopra e sotto: le finestre massimizzate iniziano dopo il margine */
   margin: 6px 8px 6px 8px;
   height: {{panel_h}}px;
   padding: 0 3px;
@@ -115,8 +116,9 @@
 
 /* ───────────────────────── App nella barra (al posto della dock) ───────────────────────── */
 
-.nulla .nulla-taskbar {
-  spacing: 2px;
+/* Area cliccabile: alta quanto la barra e senza spazi morti tra le icone */
+.nulla .nulla-app-hit {
+  padding: 0 1px;
 }
 
 .nulla .nulla-app-button {
@@ -125,12 +127,12 @@
   transition-duration: 150ms;
 }
 
-.nulla .nulla-app-button:hover,
-.nulla .nulla-app-button:focus {
+.nulla .nulla-app-hit:hover .nulla-app-button,
+.nulla .nulla-app-hit:focus .nulla-app-button {
   background-color: {{ink:0.10}};
 }
 
-.nulla .nulla-app-button:active {
+.nulla .nulla-app-hit:active .nulla-app-button {
   background-color: {{ink:0.16}};
 }
 
@@ -138,7 +140,7 @@
 .nulla .nulla-app-placeholder {
   width: {{panel_icon}}px;
   height: {{panel_icon}}px;
-  margin: 0 7px;
+  margin: 0 8px;
   border-radius: {{r_sm}}px;
   background-color: {{ink:0.10}};
   border: 1px solid {{ink:0.22}};
@@ -156,7 +158,7 @@
   background-color: {{ink:0.55}};
 }
 
-.nulla .nulla-app-button.focused .nulla-app-dot {
+.nulla .nulla-app-hit.focused .nulla-app-dot {
   width: 10px;
   background-color: -st-accent-color;
 }

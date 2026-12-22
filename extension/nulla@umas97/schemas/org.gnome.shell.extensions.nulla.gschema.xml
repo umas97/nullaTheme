@@ -16,17 +16,17 @@
     <key name="apply-gtk" type="b">
       <default>true</default>
       <summary>Applica il tema alle app GTK</summary>
-      <description>Scrive ~/.config/gtk-4.0/nulla.css e ~/.config/gtk-3.0/nulla.css.</description>
+      <description>Scrive ~/.config/gtk-4.0/nulla.css.</description>
     </key>
     <key name="apply-vscode" type="b">
       <default>true</default>
       <summary>Tema per VS Code</summary>
-      <description>Tema "Nulla" con l'accento di sistema, barra del titolo di GNOME e menu nella barra di VS Code. Disattivato: rimette le impostazioni di prima.</description>
+      <description>Tema "Nulla" con l'accento di sistema. Disattivato: rimette le impostazioni di prima.</description>
     </key>
     <key name="apply-chrome" type="b">
       <default>true</default>
       <summary>Tema GTK per Chrome</summary>
-      <description>Imposta Chrome sul tema GTK (pulsanti finestra e colori di Nulla); si applica a Chrome chiuso. Disattivato: rimette il tema di prima.</description>
+      <description>Imposta Chrome sul tema GTK (colori di Nulla); si applica a Chrome chiuso. Disattivato: rimette il tema di prima.</description>
     </key>
     <key name="sync-blur" type="b">
       <default>true</default>
@@ -49,6 +49,11 @@
       <default>34</default>
       <summary>Altezza della barra superiore</summary>
       <description>Altezza in pixel della barra flottante a pillola.</description>
+    </key>
+    <key name="panel-contrast" type="b">
+      <default>true</default>
+      <summary>Barra sempre leggibile</summary>
+      <description>Rende la barra meno trasparente, quanto basta, dove lo sfondo toglierebbe contrasto al testo.</description>
     </key>
     <key name="icon-toggles" type="b">
       <default>true</default>
